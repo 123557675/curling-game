@@ -10,21 +10,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  // Screenshots are committed as base64 text (*.jpg.b64) because the
-  // upload path used for this repository only carries UTF-8 files;
-  // decode them back to the original JPEG captures here. Plain
-  // .jpg/.png files, when present, are copied as-is.
-  for (const name of readdirSync(join(here, 'screenshots'))) {
-    if (name.endsWith('.b64')) {
-      const b64 = readFileSync(join(here, 'screenshots', name), 'utf8');
-      writeFileSync(join(out, 'screenshots', name.slice(0, -4)), Buffer.from(b64, 'base64'));
-    } else if (/\.(jpg|jpeg|png)$/i.test(name)) {
-      cpSync(join(here, 'screenshots', name), join(out, 'screenshots', name));
-    }
-  }
-}
+cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
